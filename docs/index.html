@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisen-airflowxcomguard: check Airflow XCom payloads before they are pushed</title>
+<meta name="description" content="wisen-airflowxcomguard is a Python package that checks Apache Airflow XCom payloads before they are pushed: oversized results, values that cannot be serialized, and credentials. TaskFlow decorator, XCom backend guard, DAG linter and command line tool.">
+<meta name="author" content="Wisen IT Solutions">
+<link rel="canonical" href="https://wisen-it-solutions-pvt-ltd.github.io/wisen-airflowxcomguard/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="wisen-airflowxcomguard: check Airflow XCom payloads before they are pushed">
+<meta property="og:description" content="Find oversized results, values that cannot be serialized, and credentials before they reach the Airflow metadata database.">
+<meta property="og:url" content="https://wisen-it-solutions-pvt-ltd.github.io/wisen-airflowxcomguard/">
+<meta property="og:site_name" content="wisen-airflowxcomguard">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232949c6'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EX%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "wisen-airflowxcomguard",
+  "description": "Checks Apache Airflow XCom payloads before they are pushed: size, serialization and credentials.",
+  "codeRepository": "https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-airflowxcomguard",
+  "programmingLanguage": "Python",
+  "runtimePlatform": "Python 3.10+",
+  "license": "https://opensource.org/licenses/MIT",
+  "version": "0.1.0",
+  "url": "https://wisen-it-solutions-pvt-ltd.github.io/wisen-airflowxcomguard/",
+  "author": [
+    {"@type": "Person", "name": "Kannan Wisen (Kannan Subash)"},
+    {"@type": "Person", "name": "Gym Prathap"}
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "Wisen IT Solutions",
+    "url": "https://pythontrainingcourses.com",
+    "email": "info@wisenitsolutions.com",
+    "address": {"@type": "PostalAddress", "addressLocality": "Chennai", "addressCountry": "IN"}
+  }
+}
+</script>
+<style>
+:root{--ink:#1b2130;--muted:#5a6475;--line:#d9dde4;--bg:#fff;--soft:#f6f7f9;--accent:#2949c6;--on-accent:#fff}
+@media (prefers-color-scheme:dark){:root{--ink:#e6e9ef;--muted:#a3abba;--line:#343b48;--bg:#14171d;--soft:#1b1f27;--accent:#8aa2ff;--on-accent:#14171d}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--accent)}
+header.hero{background:var(--soft);border-bottom:1px solid var(--line)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.hero .wrap{padding-top:48px;padding-bottom:40px}
+h1{font-size:2.2rem;line-height:1.2;margin:0 0 .5rem;overflow-wrap:anywhere}
+.tag{font-size:1.25rem;color:var(--muted);margin:0 0 1.5rem}
+.cta{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.btn{display:inline-block;padding:.55rem 1rem;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none;font-weight:600}
+.btn.alt{background:transparent;color:var(--accent)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto}
+.hero pre{background:var(--bg);margin:1.25rem 0 0}
+section{padding:36px 0;border-bottom:1px solid var(--line)}
+h2{font-size:1.45rem;margin:0 0 .75rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h3{margin:0 0 .35rem;font-size:1.05rem}
+.card p{margin:0;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{color:var(--muted);font-weight:600}
+ul.docs{columns:2;padding-left:1.1rem}@media(max-width:640px){ul.docs{columns:1}}
+footer{padding:28px 0 48px;color:var(--muted);font-size:.95rem}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>wisen-airflowxcomguard</h1>
+    <p class="tag">Check Airflow XCom payloads before they are pushed.</p>
+    <p>Finds oversized results, values that cannot be serialized, and credentials that should not be in the
+      metadata database. Use it as a TaskFlow decorator, a guard for a whole deployment, a command line tool
+      or a linter for DAG files.</p>
+    <div class="cta">
+      <a class="btn" href="getting-started.html">Get started</a>
+      <a class="btn alt" href="https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-airflowxcomguard">Source on GitHub</a>
+    </div>
+    <pre><code>pip install git+https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-airflowxcomguard</code></pre>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>One line on a task</h2>
+<pre><code>from airflow.sdk import task  # Airflow 2: from airflow.decorators import task
+from wisen_airflowxcomguard import guard_xcom
+
+
+@task
+@guard_xcom(max_bytes="48KiB", mode="strict")
+def extract():
+    return rows  # 314 KiB: the task fails with a clear message, and nothing is stored</code></pre>
+    <p>The default mode, <code>warn</code>, only logs the problem and lets the task continue, so you can start
+      without breaking any DAG.</p>
+  </section>
+
+  <section>
+    <h2>Why oversized XComs matter</h2>
+    <p>XCom is made for small pieces of metadata. By default, every value is a row in the metadata database that
+      the scheduler, the API server and all workers share. Returning a whole DataFrame works in a test, then
+      makes the database grow with every run in production.</p>
+    <p>Airflow has no universal size limit for XCom. The limits here are a policy that you choose; the default of
+      48 KiB is a recommendation, not an Airflow rule.</p>
+  </section>
+
+  <section>
+    <h2>What it checks</h2>
+    <div class="grid">
+      <div class="card"><h3>Size</h3><p>The exact size of the JSON that Airflow stores, without creating it in memory, and the fields that take the most space.</p></div>
+      <div class="card"><h3>Serialization</h3><p>Functions, generators, open files, connections, bytes and cycles, each with its exact path in the payload.</p></div>
+      <div class="card"><h3>Credentials</h3><p>Fields that look like passwords, tokens or keys. Reports show paths, types and sizes, never values.</p></div>
+      <div class="card"><h3>Every push</h3><p>A guarded XCom backend also covers operators and <code>ti.xcom_push</code>, and can wrap object storage.</p></div>
+      <div class="card"><h3>DAG files</h3><p>The linter finds risky returns without running a DAG, so it fits into pre-commit and CI.</p></div>
+      <div class="card"><h3>Stored XComs</h3><p>Audit an inventory file, or list the entries of a DAG run through Airflow's REST API, which does not provide sizes.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Command line</h2>
+<pre><code>xcomguard inspect payload.json --breakdown
+xcomguard validate payload.json --max-bytes 48KiB   # exit code 1 for a violation
+xcomguard lint dags/
+xcomguard doctor                                    # versions, XCom backend, active policy</code></pre>
+  </section>
+
+  <section>
+    <h2>Tested versions</h2>
+    <table>
+      <tbody>
+        <tr><th scope="row">Airflow</th><td>2.10.5, 2.11.2, 3.0.6 and 3.4.1, on Python 3.12</td></tr>
+        <tr><th scope="row">Python</th><td>3.10 to 3.14</td></tr>
+        <tr><th scope="row">Dependencies</th><td>None on Python 3.11+, only <code>tomli</code> on 3.10. Airflow, pandas and NumPy are optional.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Documentation</h2>
+    <ul class="docs">
+      <li><a href="getting-started.html">Getting started</a></li>
+      <li><a href="taskflow-integration.html">TaskFlow integration</a></li>
+      <li><a href="airflow-integration.html">Airflow integration</a></li>
+      <li><a href="object-storage.html">Object storage</a></li>
+      <li><a href="policies.html">Policies</a></li>
+      <li><a href="rules.html">Rules</a></li>
+      <li><a href="custom-rules.html">Custom rules</a></li>
+      <li><a href="serialization.html">Serialization</a></li>
+      <li><a href="payload-breakdown.html">Payload breakdown</a></li>
+      <li><a href="auditing.html">Auditing</a></li>
+      <li><a href="python-api.html">Python API</a></li>
+      <li><a href="cli-reference.html">CLI reference</a></li>
+      <li><a href="performance.html">Performance</a></li>
+      <li><a href="security.html">Security</a></li>
+      <li><a href="limitations.html">Limitations</a></li>
+      <li><a href="https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-airflowxcomguard/tree/main/examples">Examples</a></li>
+      <li><a href="https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-airflowxcomguard/blob/main/CHANGELOG.md">Changelog</a></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Learn it in a course</h2>
+    <p>Wisen IT Solutions maintains this package alongside our
+      <a href="https://pythontrainingcourses.com/data-engineering/airflow-training/" title="Python Airflow Course">Python Airflow Course</a>
+      and
+      <a href="https://pythontrainingcourses.com/data-engineering-training/" title="Data Engineering Course">Data Engineering Course</a>,
+      where returning a whole DataFrame from a task is one of the most common first mistakes. More courses are on the
+      <a href="https://pythontrainingcourses.com" title="Python training courses by Wisen IT Solutions">Wisen IT Solutions training site</a>.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>wisen-airflowxcomguard 0.1.0 · MIT License · by Kannan Wisen (Kannan Subash) and Gym Prathap,
+    <a href="https://pythontrainingcourses.com">Wisen IT Solutions</a>, Chennai, India ·
+    <a href="https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-airflowxcomguard/issues">Report an issue</a> ·
+    <a href="mailto:info@wisenitsolutions.com">info@wisenitsolutions.com</a></p>
+  <p>Apache Airflow is a trademark of the Apache Software Foundation. This project is not affiliated with or endorsed by it.</p>
+</footer>
+</body>
+</html>

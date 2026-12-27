@@ -69,7 +69,7 @@ class MySerializer:
 Return `success=None` and `truncated=True` if you stop at `max_bytes`. An exception counts as a
 serialization failure, and only its type is reported. The rules for size, structure and credentials
 apply as usual. A complete example is
-[custom_serializer.py](../examples/custom_serializer.py).
+[custom_serializer.py](https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-airflowxcomguard/blob/main/examples/custom_serializer.py).
 
 ## JSON size and stored size
 
