@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        include:
+          - { os: windows-latest, python: "3.13" }
+          - { os: macos-latest, python: "3.13" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -e ".[test]"
+      - name: Without optional libraries
+        run: pytest
+      - run: pip install pandas numpy attrs pydantic
+      - name: With pandas, NumPy, attrs and Pydantic
+        run: pytest --cov --cov-fail-under=90
+
+  airflow:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["2.10.5", "2.11.2", "3.0.6", "3.4.1"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Airflow with its constraints
+        run: |
+          pip install "apache-airflow==${{ matrix.version }}" \
+            apache-airflow-providers-common-io pandas numpy \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-${{ matrix.version }}/constraints-3.12.txt"
+          pip install pytest
+          pip install --no-deps -e .
+      - run: pytest tests/airflow
+
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+      - run: bandit -q -r src -ll
+      - name: Known vulnerabilities in dependencies
+        run: |
+          echo "tomli>=2" > /tmp/requirements.txt
+          pip-audit -r /tmp/requirements.txt
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install build twine
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - name: The wheel works in a clean environment without Airflow
+        run: |
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install dist/*.whl
+          cd /tmp
+          /tmp/clean/bin/xcomguard doctor
+          /tmp/clean/bin/xcomguard inspect "$GITHUB_WORKSPACE/examples/fixtures/payload.json" --breakdown
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
